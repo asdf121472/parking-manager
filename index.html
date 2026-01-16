@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>御花園停車管理</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        .floor-container {
+            background-color: white;
+            width: 100%;
+            max-width: 100%;
+            position: relative;
+            padding: 10px;
+            box-sizing: border-box;
+            display: none; /* 預設隱藏所有樓層 */
+        }
+
+        .floor-label {
+            position: relative;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-container label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-container input {
+            border: 2px solid #000;
+            padding: 12px;
+            font-size: 16px;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            width: 100%;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-container input {
+            flex: 1;
+            border: 2px solid #000;
+            padding: 12px;
+            font-size: 16px;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
+        .search-container button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        .search-container button:active {
+            background-color: #45a049;
+        }
+
+        .floor-selector {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .floor-selector label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .floor-selector select {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #000;
+            flex: 1;
+        }
+
+        .highlight {
+            background-color: yellow;
+        }
+
+        #floor2 { display: block; } /* 預設顯示2F */
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="輸入車號搜尋">
+        <button onclick="searchCarNumber()">搜尋</button>
+    </div>
+
+    <div class="floor-selector">
+        <label>選擇樓層：</label>
+        <select id="floorSelect" onchange="switchFloor()">
+            <option value="2">2F</option>
+            <option value="3">3F</option>
+            <option value="4">4F</option>
+            <option value="5">5F</option>
+            <option value="6">6F</option>
+            <option value="7">7F</option>
+            <option value="8">8F</option>
+            <option value="9">9F</option>
+            <option value="10">10F</option>
+            <option value="11">11F</option>
+            <option value="12">12F</option>
+        </select>
+    </div>
+
+    <!-- 2F -->
+    <div class="floor-container" id="floor2">
+        <div class="floor-label">2F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('2', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('2', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('2', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('2', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor2_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('2', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor2_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 3F -->
+    <div class="floor-container" id="floor3">
+        <div class="floor-label">3F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('3', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('3', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('3', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('3', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor3_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('3', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor3_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 4F -->
+    <div class="floor-container" id="floor4">
+        <div class="floor-label">4F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('4', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('4', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('4', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('4', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor4_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('4', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor4_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 5F -->
+    <div class="floor-container" id="floor5">
+        <div class="floor-label">5F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('5', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('5', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('5', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('5', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor5_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('5', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor5_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 6F -->
+    <div class="floor-container" id="floor6">
+        <div class="floor-label">6F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('6', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('6', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('6', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('6', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor6_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('6', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor6_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 7F -->
+    <div class="floor-container" id="floor7">
+        <div class="floor-label">7F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('7', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('7', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('7', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('7', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor7_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('7', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor7_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 8F -->
+    <div class="floor-container" id="floor8">
+        <div class="floor-label">8F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('8', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('8', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('8', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('8', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor8_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('8', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor8_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 9F -->
+    <div class="floor-container" id="floor9">
+        <div class="floor-label">9F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('9', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('9', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('9', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('9', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor9_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('9', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor9_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 10F -->
+    <div class="floor-container" id="floor10">
+        <div class="floor-label">10F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('10', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('10', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('10', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('10', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor10_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('10', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor10_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 11F -->
+    <div class="floor-container" id="floor11">
+        <div class="floor-label">11F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('11', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('11', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('11', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('11', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor11_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('11', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor11_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <!-- 12F -->
+    <div class="floor-container" id="floor12">
+        <div class="floor-label">12F</div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car1" placeholder="汽車車號1">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone1" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car2" placeholder="汽車車號2" onfocus="copyPhoneToCurrent('12', 1, 2)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone2" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car3" placeholder="機車車號1" onfocus="copyPhoneToCurrent('12', 2, 3)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone3" placeholder="聯絡電話1">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car4" placeholder="機車車號2" onfocus="copyPhoneToCurrent('12', 3, 4)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone4" placeholder="聯絡電話2">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car5" placeholder="機車車號3" onfocus="copyPhoneToCurrent('12', 4, 5)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone5" placeholder="聯絡電話3">
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-container">
+                <input type="text" id="floor12_car6" placeholder="機車車號4" onfocus="copyPhoneToCurrent('12', 5, 6)">
+            </div>
+            <div class="input-container">
+                <input type="text" id="floor12_phone6" placeholder="聯絡電話4">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const floors = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+        function switchFloor() {
+            const selectedFloor = document.getElementById('floorSelect').value;
+            floors.forEach(floor => {
+                document.getElementById(`floor${floor}`).style.display = 'none';
+            });
+            document.getElementById(`floor${selectedFloor}`).style.display = 'block';
+        }
+
+        function copyPhoneToCurrent(floor, fromPhone, toPhone) {
+            const fromValue = document.getElementById(`floor${floor}_phone${fromPhone}`).value;
+            const toInput = document.getElementById(`floor${floor}_phone${toPhone}`);
+            
+            if (fromValue && !toInput.value) {
+                toInput.value = fromValue;
+            }
+        }
+
+        function searchCarNumber() {
+            const searchValue = document.getElementById('searchInput').value.trim().replace(/-/g, '').toUpperCase();
+            
+            // 移除所有先前的高亮
+            floors.forEach(floor => {
+                for (let i = 1; i <= 6; i++) {
+                    const carInput = document.getElementById(`floor${floor}_car${i}`);
+                    const phoneInput = document.getElementById(`floor${floor}_phone${i}`);
+                    if (carInput) carInput.classList.remove('highlight');
+                    if (phoneInput) phoneInput.classList.remove('highlight');
+                }
+            });
+            
+            if (!searchValue) {
+                alert('請輸入車號');
+                return;
+            }
+            
+            let found = false;
+            let foundFloors = [];
+            
+            // 搜尋所有樓層的所有車號輸入框
+            floors.forEach(floor => {
+                for (let i = 1; i <= 6; i++) {
+                    const carInput = document.getElementById(`floor${floor}_car${i}`);
+                    const phoneInput = document.getElementById(`floor${floor}_phone${i}`);
+                    const carValue = carInput.value.replace(/-/g, '').toUpperCase();
+                    
+                    if (carValue.includes(searchValue)) {
+                        carInput.classList.add('highlight');
+                        phoneInput.classList.add('highlight');
+                        found = true;
+                        if (!foundFloors.includes(floor)) foundFloors.push(floor);
+                    }
+                }
+            });
+            
+            if (found) {
+                // 自動切換到第一個找到的樓層（如果有多個，只切到第一個）
+                if (foundFloors.length > 0) {
+                    const firstFoundFloor = foundFloors[0];
+                    document.getElementById('floorSelect').value = firstFoundFloor;
+                    switchFloor();
+                }
+                alert('找到車號：' + searchValue + '（位於 ' + foundFloors.map(f => f + 'F').join(', ') + '）');
+            } else {
+                alert('找不到車號：' + searchValue);
+            }
+            
+            saveData(); // 搜尋後儲存
+        }
+
+        // 頁面載入時還原資料
+        window.addEventListener('load', () => {
+            floors.forEach(floor => {
+                for (let i = 1; i <= 6; i++) {
+                    const car = localStorage.getItem(`floor${floor}_car${i}`);
+                    const phone = localStorage.getItem(`floor${floor}_phone${i}`);
+                    const carInput = document.getElementById(`floor${floor}_car${i}`);
+                    const phoneInput = document.getElementById(`floor${floor}_phone${i}`);
+                    if (car && carInput) carInput.value = car;
+                    if (phone && phoneInput) phoneInput.value = phone;
+                }
+            });
+            switchFloor(); // 確保預設顯示2F
+        });
+
+        // 每次輸入結束（blur）或改變時儲存
+        function saveData() {
+            floors.forEach(floor => {
+                for (let i = 1; i <= 6; i++) {
+                    const carInput = document.getElementById(`floor${floor}_car${i}`);
+                    const phoneInput = document.getElementById(`floor${floor}_phone${i}`);
+                    if (carInput && phoneInput) {
+                        const carVal = carInput.value.trim();
+                        const phoneVal = phoneInput.value.trim();
+                        localStorage.setItem(`floor${floor}_car${i}`, carVal);
+                        localStorage.setItem(`floor${floor}_phone${i}`, phoneVal);
+                    }
+                }
+            });
+        }
+
+        // 綁定所有 input 的 change / blur 事件
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.addEventListener('change', saveData);
+            input.addEventListener('blur', saveData);
+        });
+    </script>
+</body>
+</html>
